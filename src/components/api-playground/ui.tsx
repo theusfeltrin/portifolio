@@ -11,7 +11,7 @@ export function Panel({
 }) {
   return (
     <div
-      className={`rounded-sm p-4 ${className}`}
+      className={`min-w-0 rounded-sm p-4 ${className}`}
       style={{
         backgroundColor: colors.panel,
         border: `1px solid ${colors.border}`,

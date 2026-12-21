@@ -1,74 +1,57 @@
-# React + TypeScript + Vite
+# Portfólio — Matheus T. Feltrin
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Portfólio pessoal de Full-Stack Developer, com um **playground interativo** da
+Transactions API (REST com API key, idempotência, paginação e rate limit).
 
-Currently, two official plugins are available:
+🔗 **Online:** https://matheus-feltrin-portifolio.vercel.app/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Stack
 
-## React Compiler
+React 19 · TypeScript · Vite · Tailwind CSS 4 · i18next (PT/EN)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Rodando localmente
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+cp .env.example .env.local   # opcional, veja abaixo
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+| Script            | O que faz                         |
+| ----------------- | --------------------------------- |
+| `npm run dev`     | servidor de desenvolvimento       |
+| `npm run build`   | checagem de tipos + build         |
+| `npm run lint`    | ESLint                            |
+| `npm run preview` | serve o build de produção         |
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Variáveis de ambiente
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Variável                | Obrigatória | Descrição |
+| ----------------------- | ----------- | --------- |
+| `VITE_API_BASE_URL`     | não | URL da Transactions API (ex.: `https://api.exemplo.com/api/v1`). **Vazia = modo demo.** |
+| `VITE_API_KEY`          | com a API | Mesma `API_KEY` do backend. Vai para o bundle, não é secreta. |
+| `VITE_CONTACT_ENDPOINT` | não | Endpoint JSON do formulário (Formspree, FormSubmit…). Vazio = abre o app de e-mail do visitante. |
+
+## Playground: modo demo × API real
+
+O client HTTP (`src/api/transactions-client.ts`) é o mesmo nos dois modos. Sem
+`VITE_API_BASE_URL`, ele usa `src/api/mock-transactions.ts`, uma implementação em
+memória com a mesma assinatura do `fetch` que segue o contrato do backend:
+validação na mesma ordem (`x-api-key` → `x-user-id` → rate limit → idempotência →
+corpo), `Idempotency-Key` com replay e `422` em reuso, isolamento por `x-user-id`
+e paginação. A interface mostra um aviso de "modo demo" enquanto a API não estiver publicada.
+
+Para ligar a API real, defina `VITE_API_BASE_URL` e `VITE_API_KEY` nas Environment
+Variables da Vercel e faça um novo deploy.
+
+## Estrutura
+
 ```
-# portifolio
+src/
+  api/          clients HTTP (transações, contato) e mock da API
+  components/   seções da página e o playground
+  config/       dados de perfil (e-mail, redes)
+  data/         projetos exibidos
+  i18n/         traduções PT/EN
+  theme/        paleta (tema inspirado no VS Code)
+```

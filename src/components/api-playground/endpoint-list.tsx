@@ -36,8 +36,9 @@ export function EndpointList({
             <button
               key={endpoint.id}
               type="button"
+              aria-pressed={isSelected}
               onClick={() => onSelect(endpoint.id)}
-              className="w-full flex items-center gap-2 px-2.5 py-2 rounded-sm text-left text-sm transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2 px-2.5 py-2 rounded-sm text-left text-[13px] leading-tight transition-colors cursor-pointer"
               style={{
                 backgroundColor: isSelected ? tint(colors.accent) : colors.bg,
                 border: `1px solid ${isSelected ? colors.accent : colors.border}`,
@@ -45,7 +46,7 @@ export function EndpointList({
               }}
             >
               <MethodBadge method={endpoint.method} />
-              <span className="flex-1 truncate">
+              <span className="flex-1 min-w-0">
                 {t(`portfolio.playground.endpointNames.${endpoint.id}`)}
               </span>
               {endpoint.successStatus !== 200 && (

@@ -13,7 +13,9 @@
     "about": "Sobre",
     "portfolio": "Portfólio",
     "contact": "Contato",
-    "language": "Idioma"
+    "language": "Idioma",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu"
   },
   "about": {
     "section": "Sobre mim",
@@ -54,6 +56,18 @@
     "availability": {
       "title": "# Disponibilidade",
       "text": "Atualmente disponível para freelas e oportunidades full-time. Tempo médio de resposta: ~24h"
+    },
+    "sending": "Enviando...",
+    "mailSubject": "Contato pelo portfólio — {{name}}",
+    "validation": {
+      "name": "Informe seu nome.",
+      "email": "Informe um e-mail válido.",
+      "message": "Escreva pelo menos {{min}} caracteres."
+    },
+    "status": {
+      "sent": "Mensagem enviada! Respondo em até 24h.",
+      "mailClient": "Abrimos seu app de e-mail com a mensagem pronta. É só enviar por lá.",
+      "error": "Não foi possível enviar agora. Escreva direto para"
     }
   },
   "portfolio": {
@@ -69,7 +83,7 @@
     "repositories": "repositórios",
     "playground": {
       "title": "transactions-api — playground",
-      "description": "Uma API REST de transações que desenvolvi, com autenticação por API key, idempotência, paginação e rate limit. As requisições daqui são reais: ao criar sua primeira transação, sua sessão recebe um identificador anônimo, sem login, e só você vê as transações dela.",
+      "description": "Uma API REST de transações que desenvolvi, com autenticação por API key, idempotência, paginação e rate limit.",
       "endpoints": "Endpoints",
       "group": "Transactions",
       "endpointNames": {
@@ -120,18 +134,19 @@
         "TRANSACTION_NOT_FOUND": "Transação não encontrada.",
         "RATE_LIMIT_EXCEEDED": "Limite de requisições atingido. Tente novamente em {{seconds}}s.",
         "UNAUTHORIZED": "API key inválida: verifique a configuração do ambiente.",
-        "INTERNAL_SERVER_ERROR": "Erro inesperado no servidor."
-      }
+        "INTERNAL_SERVER_ERROR": "Erro inesperado no servidor.",
+        "NOT_FOUND": "Rota não encontrada na API."
+      },
+      "descriptionLive": "As requisições daqui são reais: ao criar sua primeira transação, sua sessão recebe um identificador anônimo, sem login, e só você vê as transações dela.",
+      "descriptionDemo": "A API ainda não está publicada, então este playground roda uma simulação no navegador que segue o mesmo contrato: headers, idempotência, validação, paginação e rate limit.",
+      "demoBadge": "modo demo · respostas simuladas no navegador"
     },
-    "projects": [
-      {
-        "id": 1,
-        "name": "Think In Software",
-        "description": "Site institucional de uma empresa prestadora de servicos tech.",
-        "language": "React.JS",
-        "tags": ["TypeScript", "Tailwind", "Vite", "i18n"],
-        "liveLink": "https://think-in-software.vercel.app/"
-      }
-    ]
+    "projects": {
+      "thinkInSoftware": "Site institucional de um estúdio de produtos digitais, responsivo e em dois idiomas."
+    }
+  },
+  "meta": {
+    "title": "Matheus T. Feltrin — Full-Stack Developer",
+    "description": "Full-Stack Developer com +7 anos de experiência em Node.js, TypeScript, React, React Native e Go. Disponível para freelas e oportunidades full-time."
   }
 }

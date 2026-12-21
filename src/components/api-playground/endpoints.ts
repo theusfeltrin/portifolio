@@ -168,7 +168,7 @@ export function buildCurl(
   t: TFunction,
 ): string {
   const lines = [
-    `curl -X ${endpoint.method} "${API_BASE_URL}${buildPath(endpoint.id, forms)}"`,
+    `curl -X ${endpoint.method} "${API_BASE_URL || '$API_BASE_URL'}${buildPath(endpoint.id, forms)}"`,
     '  -H "x-api-key: $API_KEY"',
     '  -H "x-user-id: $USER_ID"',
   ];

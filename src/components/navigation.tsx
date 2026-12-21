@@ -3,6 +3,7 @@ import { FaList, FaX } from 'react-icons/fa6';
 import { useTranslation } from 'react-i18next';
 import { colors } from '../theme';
 import logo from '../assets/logo-mf.png';
+import { setLanguage } from '../i18n';
 
 const languages = [
   { code: 'pt-BR', label: 'PT' },
@@ -46,10 +47,11 @@ export function Navigation() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           className="flex items-center"
+          aria-label={t('nav.home')}
         >
           <img
             src={logo}
-            alt="MF Logo"
+            alt="Matheus T. Feltrin"
             className="h-8 w-auto"
             draggable={false}
           />
@@ -86,7 +88,7 @@ export function Navigation() {
           {/* Language Select */}
           <select
             value={i18n.resolvedLanguage}
-            onChange={(e) => i18n.changeLanguage(e.target.value)}
+            onChange={(e) => setLanguage(e.target.value)}
             aria-label={t('nav.language')}
             className="rounded-sm px-2 py-1 font-mono text-sm cursor-pointer focus:outline-none"
             style={{
@@ -105,7 +107,9 @@ export function Navigation() {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMenuOpen((v) => !v)}
-            aria-label="Toggle menu"
+            aria-label={t(isMenuOpen ? 'nav.closeMenu' : 'nav.openMenu')}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-menu"
             className="md:hidden transition-colors"
             style={{ color: colors.muted }}
           >
@@ -117,6 +121,7 @@ export function Navigation() {
       {/* Mobile Navigation */}
       {isMenuOpen && (
         <div
+          id="mobile-menu"
           className="md:hidden px-4 py-4 space-y-3"
           style={{
             backgroundColor: colors.panel,

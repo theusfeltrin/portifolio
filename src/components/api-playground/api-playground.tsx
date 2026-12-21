@@ -98,6 +98,7 @@ export function ApiPlayground() {
         durationMs,
       });
       rememberIds(body);
+      setSessionActive(true);
     } catch (err) {
       const durationMs = performance.now() - startedAt;
 
@@ -105,6 +106,8 @@ export function ApiPlayground() {
         setResult({ kind: 'network', request: label, durationMs });
         return;
       }
+
+      if (err.body.error === 'INVALID_USER_ID') setSessionActive(false);
 
       setResult({
         kind: 'error',
@@ -130,7 +133,6 @@ export function ApiPlayground() {
       }
     } finally {
       setLoading(false);
-      setSessionActive(hasUserId());
     }
   };
 
@@ -191,7 +193,7 @@ export function ApiPlayground() {
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[200px_minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-[210px_minmax(0,1fr)] lg:grid-cols-[210px_minmax(0,1fr)_minmax(0,1fr)]">
       <EndpointList
         selected={selected}
         onSelect={handleSelect}

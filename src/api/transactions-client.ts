@@ -1,13 +1,25 @@
 import type {
   ApiErrorBody,
+  ApiErrorCode,
   CreateTransactionInput,
   Transaction,
   TransactionListResponse,
   TransactionResponse,
 } from '../types/transactions';
+import { mockFetch } from './mock-transactions';
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-const API_KEY = import.meta.env.VITE_API_KEY;
+const RAW_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim() ?? '';
+
+/**
+ * Sem `VITE_API_BASE_URL` o playground usa a API simulada no navegador
+ * (mesmo contrato). Ao publicar a API, basta definir a variável no deploy.
+ */
+export const IS_DEMO_API = RAW_BASE_URL === '';
+export const API_BASE_URL = RAW_BASE_URL.replace(/\/+$/, '');
+const API_KEY = import.meta.env.VITE_API_KEY ?? (IS_DEMO_API ? 'demo-key' : '');
+const httpFetch: typeof fetch = IS_DEMO_API
+  ? mockFetch
+  : (...args) => fetch(...args);
 const USER_ID_STORAGE_KEY = 'userId';
 
 export class ApiError extends Error {
@@ -50,20 +62,38 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   headers.set('x-user-id', getUserId());
   if (init.body) headers.set('Content-Type', 'application/json');
 
-  const res = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
+  const res = await httpFetch(`${API_BASE_URL}${path}`, { ...init, headers });
   const body = await res.json().catch(() => null);
 
   if (!res.ok) {
     if (body?.error === 'INVALID_USER_ID') resetUserId();
     throw new ApiError(
       res.status,
-      body ?? {
-        error: 'INTERNAL_SERVER_ERROR',
-        message: 'Resposta inválida do servidor.',
-      },
+      isApiErrorBody(body) ? body : fallbackError(res.status),
     );
   }
   return body as T;
+}
+
+function isApiErrorBody(body: unknown): body is ApiErrorBody {
+  return (
+    typeof body === 'object' &&
+    body !== null &&
+    typeof (body as ApiErrorBody).error === 'string'
+  );
+}
+
+/** Resposta sem corpo JSON (proxy, rota inexistente, HTML de erro). */
+function fallbackError(status: number): ApiErrorBody {
+  const error: ApiErrorCode =
+    status === 401
+      ? 'UNAUTHORIZED'
+      : status === 404
+        ? 'NOT_FOUND'
+        : status === 429
+          ? 'RATE_LIMIT_EXCEEDED'
+          : 'INTERNAL_SERVER_ERROR';
+  return { error, message: `HTTP ${status}` };
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

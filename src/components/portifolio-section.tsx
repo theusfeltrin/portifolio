@@ -4,30 +4,18 @@ import {
   FaRegFileCode,
   FaArrowUpRightFromSquare,
 } from 'react-icons/fa6';
+import { IS_DEMO_API } from '../api';
+import { projects, type Project } from '../data';
 import { colors } from '../theme/colors';
 import { ApiPlayground } from './api-playground';
-
-interface Project {
-  id: number;
-  name: string;
-  description: string;
-  language: string;
-  tags: string[];
-  liveLink?: string;
-  codeLink?: string;
-}
 
 export function PortfolioSection() {
   const { t } = useTranslation();
 
-  const projects = t('portfolio.projects', {
-    returnObjects: true,
-  }) as Project[];
-
   return (
     <section
       id="portfolio"
-      className="min-h-screen px-4 py-16 md:py-20"
+      className="px-4 py-16 md:py-20"
       style={{ backgroundColor: colors.bg }}
     >
       <div className="w-full max-w-4xl mx-auto">
@@ -57,11 +45,31 @@ export function PortfolioSection() {
           <SubsectionTitle label={t('portfolio.playground.title')} />
 
           <p
-            className="text-sm mb-6 leading-relaxed"
+            className="text-sm mb-4 leading-relaxed"
             style={{ color: colors.muted }}
           >
-            {t('portfolio.playground.description')}
+            {t('portfolio.playground.description')}{' '}
+            {IS_DEMO_API
+              ? t('portfolio.playground.descriptionDemo')
+              : t('portfolio.playground.descriptionLive')}
           </p>
+
+          {IS_DEMO_API && (
+            <div
+              className="mb-6 inline-flex items-center gap-2 px-3 py-1.5 rounded-sm font-mono text-[11px]"
+              style={{
+                backgroundColor: `${colors.number}1a`,
+                border: `1px solid ${colors.number}55`,
+                color: colors.number,
+              }}
+            >
+              <span
+                className="w-1.5 h-1.5 rounded-full"
+                style={{ backgroundColor: colors.number }}
+              />
+              {t('portfolio.playground.demoBadge')}
+            </div>
+          )}
 
           <ApiPlayground />
         </div>
@@ -96,6 +104,7 @@ interface ProjectCardProps {
 }
 
 const languageColors: Record<string, string> = {
+  React: colors.variable,
   'Node.js': colors.comment,
   Go: colors.accent,
   Python: colors.number,
@@ -131,7 +140,7 @@ function ProjectCard({ project }: ProjectCardProps) {
         className="text-sm mb-4 leading-relaxed"
         style={{ color: colors.muted }}
       >
-        {project.description}
+        {t(`portfolio.projects.${project.id}`)}
       </p>
 
       {/* Language */}
@@ -163,16 +172,20 @@ function ProjectCard({ project }: ProjectCardProps) {
 
       {/* Actions */}
       <div className="flex gap-3">
-        <ActionButton
-          icon={<FaGithub />}
-          label={t('portfolio.actions.code')}
-          link={project.codeLink}
-        />
-        <ActionButton
-          icon={<FaArrowUpRightFromSquare />}
-          label={t('portfolio.actions.live')}
-          link={project.liveLink}
-        />
+        {project.codeLink && (
+          <ActionButton
+            icon={<FaGithub />}
+            label={t('portfolio.actions.code')}
+            link={project.codeLink}
+          />
+        )}
+        {project.liveLink && (
+          <ActionButton
+            icon={<FaArrowUpRightFromSquare />}
+            label={t('portfolio.actions.live')}
+            link={project.liveLink}
+          />
+        )}
       </div>
     </div>
   );
@@ -185,11 +198,11 @@ function ActionButton({
 }: {
   icon: React.ReactNode;
   label: string;
-  link?: string;
+  link: string;
 }) {
   return (
     <a
-      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono transition-colors"
+      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono rounded-sm transition-colors hover:bg-[#569cd61f]"
       style={{ color: colors.accent }}
       href={link}
       target="_blank"

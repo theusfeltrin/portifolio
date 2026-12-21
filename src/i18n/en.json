@@ -13,7 +13,9 @@
     "about": "About",
     "portfolio": "Portfolio",
     "contact": "Contact",
-    "language": "Language"
+    "language": "Language",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "about": {
     "section": "about me",
@@ -54,6 +56,18 @@
     "availability": {
       "title": "# Availability",
       "text": "Currently open to freelance and full-time opportunities. Average response time: ~24h"
+    },
+    "sending": "Sending...",
+    "mailSubject": "Portfolio contact — {{name}}",
+    "validation": {
+      "name": "Please enter your name.",
+      "email": "Please enter a valid email.",
+      "message": "Write at least {{min}} characters."
+    },
+    "status": {
+      "sent": "Message sent! I usually reply within 24h.",
+      "mailClient": "Your email app opened with the message ready. Just hit send there.",
+      "error": "Couldn't send it right now. Email me directly at"
     }
   },
   "portfolio": {
@@ -69,7 +83,7 @@
     "repositories": "repositories",
     "playground": {
       "title": "transactions-api — playground",
-      "description": "A transactions REST API I built, featuring API key auth, idempotency, pagination and rate limiting. Requests sent from here are real: when you create your first transaction, your session gets an anonymous identifier, no login required, and only you can see its transactions.",
+      "description": "A transactions REST API I built, featuring API key auth, idempotency, pagination and rate limiting.",
       "endpoints": "Endpoints",
       "group": "Transactions",
       "endpointNames": {
@@ -120,24 +134,19 @@
         "TRANSACTION_NOT_FOUND": "Transaction not found.",
         "RATE_LIMIT_EXCEEDED": "Rate limit reached. Try again in {{seconds}}s.",
         "UNAUTHORIZED": "Invalid API key: check the environment configuration.",
-        "INTERNAL_SERVER_ERROR": "Unexpected server error."
-      }
-    },
-    "projects": [
-      {
-        "id": 1,
-        "name": "api_gateway.ts",
-        "description": "High-performance API gateway with rate limiting, auth middleware, and request routing. Handles 10k+ req/s.",
-        "language": "Node.js",
-        "tags": ["Express", "Redis", "JWT"]
+        "INTERNAL_SERVER_ERROR": "Unexpected server error.",
+        "NOT_FOUND": "Route not found on the API."
       },
-      {
-        "id": 2,
-        "name": "data_pipeline.go",
-        "description": "Real-time data processing pipeline with concurrent workers. Processes millions of events daily.",
-        "language": "Go",
-        "tags": ["Kafka", "MongoDB", "gRPC"]
-      }
-    ]
+      "descriptionLive": "Requests sent from here are real: when you create your first transaction, your session gets an anonymous identifier, no login required, and only you can see its transactions.",
+      "descriptionDemo": "The API isn't deployed yet, so this playground runs an in-browser simulation that follows the same contract: headers, idempotency, validation, pagination and rate limiting.",
+      "demoBadge": "demo mode · responses simulated in the browser"
+    },
+    "projects": {
+      "thinkInSoftware": "Company website for a digital product studio, responsive and in two languages."
+    }
+  },
+  "meta": {
+    "title": "Matheus T. Feltrin — Full-Stack Developer",
+    "description": "Full-Stack Developer with 7+ years of experience in Node.js, TypeScript, React, React Native and Go. Open to freelance and full-time opportunities."
   }
 }

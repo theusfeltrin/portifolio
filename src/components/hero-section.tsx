@@ -3,12 +3,13 @@ import {
   FaNodeJs,
   FaGolang,
   FaPython,
-  FaDeskpro,
   FaReact,
   FaRegFile,
 } from 'react-icons/fa6';
+import { SiPostgresql } from 'react-icons/si';
 import { BiLogoTypescript } from 'react-icons/bi';
 import { RiContactsLine } from 'react-icons/ri';
+import { profile } from '../config';
 import { colors } from '../theme';
 
 export function HeroSection() {
@@ -22,8 +23,12 @@ export function HeroSection() {
       <div className="w-full max-w-6xl">
         <div className="flex flex-col md:flex-row md:items-center md:gap-12">
           <div className="flex-1 font-mono order-1">
-            {/* Code header */}
-            <div className="mb-10">
+            <h1 className="sr-only">
+              {t('hero.name')} — {t('hero.role')}
+            </h1>
+
+            {/* Code header (decorativo: o h1 acima carrega o texto) */}
+            <div className="mb-10" aria-hidden="true">
               <div className="text-sm mb-2" style={{ color: colors.comment }}>
                 {t('hero.file')}
               </div>
@@ -68,14 +73,14 @@ export function HeroSection() {
 
             {/* Description */}
             <p
-              className="max-w-2xl mb-10 leading-relaxed"
+              className="max-w-2xl mb-10 font-sans text-base md:text-lg leading-relaxed"
               style={{ color: colors.muted }}
             >
               {t('hero.description')}
             </p>
 
-            {/* PHOTO – tablet only */}
-            <div className="sm:flex md:hidden justify-center mb-10">
+            {/* PHOTO – mobile/tablet */}
+            <div className="flex md:hidden justify-center mb-10">
               <PhotoFrame />
             </div>
 
@@ -85,36 +90,13 @@ export function HeroSection() {
                 {t('hero.techStack')}
               </div>
 
-              <div className="flex flex-wrap gap-3">
-                <TechBadge color="accent">
-                  <BiLogoTypescript />
-                  <span>TypeScript</span>
-                </TechBadge>
-                <TechBadge color="comment">
-                  <FaNodeJs />
-                  <span>Node.js</span>
-                </TechBadge>
-                <TechBadge color="keyword">
-                  <FaReact />
-                  <span>React</span>
-                </TechBadge>
-                <TechBadge color="string">
-                  <FaReact />
-                  <span>React Native</span>
-                </TechBadge>
-                <TechBadge color="accent">
-                  <FaGolang />
-                  <span>Go</span>
-                </TechBadge>
-                <TechBadge color="number">
-                  <FaPython />
-                  <span>Python</span>
-                </TechBadge>
-                <TechBadge color="comment">
-                  <FaDeskpro />
-                  <span>PostgreSQL</span>
-                </TechBadge>
-              </div>
+              <ul className="flex flex-wrap gap-3">
+                {techStack.map(({ label, icon }) => (
+                  <li key={label}>
+                    <TechBadge icon={icon}>{label}</TechBadge>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             {/* CTA */}
@@ -155,20 +137,29 @@ export function HeroSection() {
   );
 }
 
+const techStack = [
+  { label: 'TypeScript', icon: <BiLogoTypescript /> },
+  { label: 'Node.js', icon: <FaNodeJs /> },
+  { label: 'React', icon: <FaReact /> },
+  { label: 'React Native', icon: <FaReact /> },
+  { label: 'Go', icon: <FaGolang /> },
+  { label: 'Python', icon: <FaPython /> },
+  { label: 'PostgreSQL', icon: <SiPostgresql /> },
+];
+
 interface TechBadgeProps {
   children: React.ReactNode;
-  color: keyof typeof colors;
+  icon: React.ReactNode;
 }
 
-function TechBadge({ children, color }: TechBadgeProps) {
+// cor neutra: a stack não deve competir com os botões de ação
+function TechBadge({ children, icon }: TechBadgeProps) {
   return (
     <span
-      className="px-4 py-2 border rounded-sm text-base font-mono flex items-center justify-center gap-2"
-      style={{
-        borderColor: colors[color],
-        color: colors[color],
-      }}
+      className="px-3 py-1.5 border rounded-sm text-sm font-mono flex items-center justify-center gap-2"
+      style={{ borderColor: colors.border, color: colors.text }}
     >
+      <span style={{ color: colors.accent }}>{icon}</span>
       {children}
     </span>
   );
@@ -176,7 +167,7 @@ function TechBadge({ children, color }: TechBadgeProps) {
 
 function PhotoFrame() {
   return (
-    <div className="relative">
+    <div className="relative w-64 sm:w-72 md:w-full">
       <div
         className="absolute -inset-4 opacity-30"
         style={{ border: `1px solid ${colors.accent}` }}
@@ -187,7 +178,7 @@ function PhotoFrame() {
       />
 
       <div
-        className="relative aspect-square overflow-hidden"
+        className="relative aspect-square overflow-hidden pt-9"
         style={{
           backgroundColor: colors.panel,
           border: `2px solid ${colors.border}`,
@@ -195,7 +186,8 @@ function PhotoFrame() {
       >
         {/* Code overlay decoration - top */}
         <div
-          className="absolute top-0 inset-x-0 px-3 py-2 font-mono text-xs flex items-center gap-2"
+          aria-hidden="true"
+          className="absolute top-0 inset-x-0 h-9 px-3 font-mono text-xs flex items-center gap-2"
           style={{
             backgroundColor: colors.panel,
             borderBottom: `1px solid ${colors.border}`,
@@ -210,12 +202,17 @@ function PhotoFrame() {
         </div>
 
         <img
-          src="https://github.com/theusfeltrin.png"
-          alt="Matheus T. Feltrin"
-          className="w-full h-full object-cover mt-10"
+          src={profile.photoUrl}
+          alt={profile.name}
+          width={460}
+          height={460}
+          fetchPriority="high"
+          decoding="async"
+          className="w-full h-full object-cover object-top"
         />
         {/* Code overlay decoration - bottom */}
         <div
+          aria-hidden="true"
           className="absolute bottom-0 left-0 right-0 px-3 py-3"
           style={{
             backgroundColor: colors.panelOpc,
