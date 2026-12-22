@@ -9,7 +9,11 @@ import type {
   TransactionResponse,
 } from '../../types/transactions';
 import { JsonView } from './json-view';
-import { statusColor, transactionTypeColors } from './styles';
+import {
+  statusColor,
+  transactionStatusColors,
+  transactionTypeColors,
+} from './styles';
 import { Badge, Panel, PanelLabel } from './ui';
 
 export type PlaygroundResult = {
@@ -53,7 +57,8 @@ export function ResponsePanel({
   onPageChange,
 }: ResponsePanelProps) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<Tab>('json');
+  // o preview mostra o resultado de forma legível; o JSON fica a um clique
+  const [tab, setTab] = useState<Tab>('preview');
 
   const status = result && result.kind !== 'network' ? result.status : null;
   const showTabs = result?.kind === 'success';
@@ -98,7 +103,7 @@ export function ResponsePanel({
 
       {showTabs && !loading && (
         <div className="flex gap-4 font-mono text-xs">
-          {(['json', 'preview'] as const).map((item) => (
+          {(['preview', 'json'] as const).map((item) => (
             <button
               key={item}
               type="button"
@@ -115,23 +120,21 @@ export function ResponsePanel({
         </div>
       )}
 
-      {/* Body */}
+      {/* Body: cresce com o conteúdo (o card de detalhe cabe inteiro), com teto para listas longas */}
       <div
-        className="relative flex-1 min-h-60 rounded-sm"
+        className="flex-1 min-h-60 max-h-[40rem] overflow-auto p-3 rounded-sm"
         style={{
           backgroundColor: colors.bg,
           border: `1px solid ${colors.border}`,
         }}
       >
-        <div className="absolute inset-0 overflow-auto p-3">
-          <ResponseBody
-            result={result}
-            loading={loading}
-            tab={tab}
-            onInspect={onInspect}
-            onPageChange={onPageChange}
-          />
-        </div>
+        <ResponseBody
+          result={result}
+          loading={loading}
+          tab={tab}
+          onInspect={onInspect}
+          onPageChange={onPageChange}
+        />
       </div>
     </Panel>
   );
@@ -192,9 +195,7 @@ function ResponseBody({
   if (tab === 'json') return <JsonView value={result.body} />;
 
   if ('data' in result.body) {
-    return (
-      <TransactionRow transaction={result.body.data} onInspect={onInspect} />
-    );
+    return <TransactionDetail transaction={result.body.data} />;
   }
 
   return (
@@ -338,5 +339,120 @@ function TransactionRow({
         <span className="ml-auto shrink-0">{createdAt}</span>
       </div>
     </button>
+  );
+}
+
+/** Card de uma transação (POST e GET por id): valor em destaque e os campos principais. */
+function TransactionDetail({ transaction }: { transaction: Transaction }) {
+  const { t, i18n } = useTranslation();
+
+  const amount = new Intl.NumberFormat(i18n.language, {
+    style: 'currency',
+    currency: transaction.currency,
+  }).format(transaction.amount);
+
+  const createdAt = new Intl.DateTimeFormat(i18n.language, {
+    dateStyle: 'long',
+    timeStyle: 'medium',
+  }).format(new Date(transaction.created_at));
+
+  const metadata = Object.entries(transaction.metadata ?? {});
+
+  // user_id fica de fora: o x-user-id funciona como segredo da sessão
+  const fields: { label: string; value: React.ReactNode }[] = [
+    {
+      label: t('portfolio.playground.preview.fields.id'),
+      value: transaction.id,
+    },
+    {
+      label: t('portfolio.playground.preview.fields.createdAt'),
+      value: createdAt,
+    },
+    {
+      label: t('portfolio.playground.preview.fields.currency'),
+      value: transaction.currency,
+    },
+    {
+      label: t('portfolio.playground.preview.fields.idempotencyKey'),
+      value: transaction.idempotency_key,
+    },
+    {
+      label: t('portfolio.playground.preview.fields.metadata'),
+      value:
+        metadata.length === 0 ? (
+          <span style={{ color: colors.muted }}>
+            {t('portfolio.playground.preview.noMetadata')}
+          </span>
+        ) : (
+          <span className="flex flex-wrap gap-1.5">
+            {metadata.map(([key, value]) => (
+              <span
+                key={key}
+                className="px-1.5 py-0.5 rounded-sm"
+                style={{ backgroundColor: colors.bg }}
+              >
+                <span style={{ color: colors.variable }}>{key}</span>:{' '}
+                <span style={{ color: colors.string }}>
+                  {typeof value === 'string' ? value : JSON.stringify(value)}
+                </span>
+              </span>
+            ))}
+          </span>
+        ),
+    },
+  ];
+
+  return (
+    <article
+      className="rise rounded-md overflow-hidden"
+      style={{
+        backgroundColor: colors.panel,
+        border: `1px solid ${colors.border}`,
+      }}
+    >
+      <div className="p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          <Badge
+            label={transaction.type}
+            color={transactionTypeColors[transaction.type]}
+          />
+          <Badge
+            label={transaction.status}
+            color={transactionStatusColors[transaction.status]}
+          />
+        </div>
+
+        <div
+          className="font-mono text-3xl font-medium tracking-tight break-all"
+          style={{ color: transactionTypeColors[transaction.type] }}
+        >
+          {amount}
+        </div>
+
+        <p
+          className="mt-1.5 text-sm"
+          style={{
+            color: transaction.description ? colors.text : colors.muted,
+          }}
+        >
+          {transaction.description ??
+            t('portfolio.playground.preview.noDescription')}
+        </p>
+      </div>
+
+      <dl
+        className="px-4 sm:px-5 py-3 grid gap-x-4 gap-y-2.5 sm:grid-cols-[max-content_minmax(0,1fr)] font-mono text-[11px]"
+        style={{ borderTop: `1px solid ${colors.border}` }}
+      >
+        {fields.map(({ label, value }) => (
+          <div key={label} className="contents">
+            <dt style={{ color: colors.muted }}>{label}</dt>
+            <dd className="break-all" style={{ color: colors.text }}>
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </article>
   );
 }

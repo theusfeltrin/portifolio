@@ -2,7 +2,7 @@
 export const profile = {
   name: 'Matheus T. Feltrin',
   email: 'mat.feltrin@gmail.com',
-  photoUrl: 'https://github.com/theusfeltrin.png',
+  photoUrl: '/profile.jpg',
   github: {
     handle: '@theusfeltrin',
     url: 'https://github.com/theusfeltrin',

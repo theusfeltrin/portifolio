@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { colors } from '../theme';
 import { RichText } from '../utils';
+import { SectionHeader } from './section-header';
 
 export function AboutSection() {
   const { t } = useTranslation();
@@ -10,26 +11,13 @@ export function AboutSection() {
 
   return (
     <section id="about" className="px-4 py-16 md:py-20">
-      <div className="w-full max-w-4xl mx-auto">
-        {/* Section Title */}
-        <div className="mb-8 md:mb-10 font-mono">
-          <div
-            className="text-xs md:text-sm mb-2"
-            style={{ color: colors.comment }}
-          >
-            <span style={{ color: colors.muted }}>01.</span> //{' '}
-            {t('about.section')}
-          </div>
-
-          <h2 className="text-2xl md:text-3xl" style={{ color: colors.text }}>
-            {t('about.title')}
-            <span style={{ color: colors.accent }}>.md</span>
-          </h2>
-        </div>
+      <div className="w-full max-w-6xl mx-auto">
+        <SectionHeader code="README.md" title={t('sections.about')} />
 
         {/* Content */}
         <div
-          className="rounded-sm p-6 md:p-8"
+          data-reveal
+          className="max-w-4xl rounded-lg p-6 md:p-8"
           style={{
             backgroundColor: colors.panel,
             border: `1px solid ${colors.border}`,

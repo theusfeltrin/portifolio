@@ -1,5 +1,8 @@
 import { colors } from '../../theme';
-import type { TransactionType } from '../../types/transactions';
+import type {
+  TransactionStatus,
+  TransactionType,
+} from '../../types/transactions';
 import type { HttpMethod } from './endpoints';
 
 export const methodColors: Record<HttpMethod, string> = {
@@ -13,6 +16,12 @@ export const transactionTypeColors: Record<TransactionType, string> = {
   TRANSFER: colors.accent,
 };
 
+export const transactionStatusColors: Record<TransactionStatus, string> = {
+  COMPLETED: colors.comment,
+  PENDING: colors.number,
+  FAILED: colors.string,
+};
+
 export function statusColor(status: number | null): string {
   if (status === null) return colors.muted;
   if (status < 300) return colors.comment;
@@ -20,10 +29,8 @@ export function statusColor(status: number | null): string {
   return colors.string;
 }
 
-// hex + alpha (~10%) para fundos de badges/itens selecionados
-export function tint(color: string): string {
-  return `${color}1f`;
-}
+// fundos de badges/itens selecionados (~12% da cor)
+export { tint } from '../../theme';
 
 export const inputStyle = {
   backgroundColor: colors.bg,

@@ -1,16 +1,18 @@
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  FaNodeJs,
-  FaGolang,
-  FaPython,
-  FaReact,
-  FaRegFile,
-} from 'react-icons/fa6';
-import { SiPostgresql } from 'react-icons/si';
-import { BiLogoTypescript } from 'react-icons/bi';
-import { RiContactsLine } from 'react-icons/ri';
+import { FaArrowDown } from 'react-icons/fa6';
 import { profile } from '../config';
 import { colors } from '../theme';
+
+const techStack = [
+  'TypeScript',
+  'Node.js',
+  'React',
+  'React Native',
+  'Go',
+  'Python',
+  'PostgreSQL',
+];
 
 export function HeroSection() {
   const { t } = useTranslation();
@@ -18,220 +20,247 @@ export function HeroSection() {
   return (
     <section
       id="home"
-      className="min-h-screen flex items-center justify-center px-4 py-16 pt-24"
+      className="min-h-[100svh] flex items-center px-4 pt-28 pb-20 md:pt-24"
     >
-      <div className="w-full max-w-6xl">
-        <div className="flex flex-col md:flex-row md:items-center md:gap-12">
-          <div className="flex-1 font-mono order-1">
-            <h1 className="sr-only">
-              {t('hero.name')} — {t('hero.role')}
-            </h1>
-
-            {/* Code header (decorativo: o h1 acima carrega o texto) */}
-            <div className="mb-10" aria-hidden="true">
-              <div className="text-sm mb-2" style={{ color: colors.comment }}>
-                {t('hero.file')}
-              </div>
-
-              <div
-                className="text-2xl md:text-4xl leading-relaxed"
-                style={{ color: colors.text }}
+      <div className="w-full max-w-6xl mx-auto grid grid-cols-1 gap-12 md:gap-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] items-center">
+        <div>
+          <div className="flex items-center gap-3.5 sm:gap-6 mb-5">
+            <img
+              src={profile.photoUrl}
+              alt={profile.name}
+              width={128}
+              height={128}
+              fetchPriority="high"
+              className="rise shrink-0 w-20 h-20 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-full object-cover"
+              style={{ border: `2px solid ${colors.border}` }}
+            />
+            <div className="min-w-0">
+              <p
+                className="rise flex items-center gap-2 mb-2 text-[13px] sm:text-sm md:text-[15px]"
+                style={{ color: colors.muted }}
               >
-                <div>
-                  <span style={{ color: colors.keyword }}>const</span>{' '}
-                  <span style={{ color: colors.number }}>developer</span> ={' '}
-                  {'{'}
-                </div>
-
-                <div className="pl-6">
-                  <span style={{ color: colors.variable }}>name</span>:{' '}
-                  <span style={{ color: colors.string }}>
-                    "{t('hero.name')}"
-                  </span>
-                  ,
-                </div>
-
-                <div className="pl-6">
-                  <span style={{ color: colors.variable }}>role</span>:{' '}
-                  <span style={{ color: colors.string }}>
-                    "{t('hero.role')}"
-                  </span>
-                  ,
-                </div>
-
-                <div>
-                  {'}'}
-                  <span
-                    className="ml-1 inline-block animate-blink"
-                    style={{ color: colors.text }}
-                  >
-                    |
-                  </span>
-                </div>
-              </div>
+                <span
+                  aria-hidden="true"
+                  className="pulse w-2 h-2 rounded-full shrink-0"
+                  style={{ backgroundColor: colors.ok }}
+                />
+                {t('hero.available')}
+              </p>
+              <h1
+                className="rise font-bold tracking-[-0.035em] leading-[1.02] text-[clamp(2.25rem,5.5vw,3.75rem)]"
+                style={
+                  { '--d': '80ms', color: colors.text } as React.CSSProperties
+                }
+              >
+                {profile.name}
+              </h1>
             </div>
+          </div>
 
-            {/* Description */}
-            <p
-              className="max-w-2xl mb-10 font-sans text-base md:text-lg leading-relaxed"
-              style={{ color: colors.muted }}
+          <p
+            className="rise font-medium text-[clamp(1.2rem,2.2vw,1.45rem)] mb-6"
+            style={
+              { '--d': '160ms', color: colors.muted } as React.CSSProperties
+            }
+          >
+            {t('hero.role')}
+          </p>
+
+          <p
+            className="rise text-lg leading-relaxed max-w-[34em] mb-9"
+            style={
+              { '--d': '240ms', color: colors.text } as React.CSSProperties
+            }
+          >
+            {t('hero.description')}
+          </p>
+
+          <div
+            className="rise flex flex-col sm:flex-row gap-3 mb-9"
+            style={{ '--d': '320ms' } as React.CSSProperties}
+          >
+            <a
+              href="#contact"
+              className="lift inline-flex items-center justify-center min-h-12 px-6 rounded-md font-semibold"
+              style={{ backgroundColor: colors.accent, color: colors.onAccent }}
             >
-              {t('hero.description')}
-            </p>
-
-            {/* PHOTO – mobile/tablet */}
-            <div className="flex md:hidden justify-center mb-10">
-              <PhotoFrame />
-            </div>
-
-            {/* Tech stack */}
-            <div className="mb-12">
-              <div className="text-base mb-3" style={{ color: colors.comment }}>
-                {t('hero.techStack')}
-              </div>
-
-              <ul className="flex flex-wrap gap-3">
-                {techStack.map(({ label, icon }) => (
-                  <li key={label}>
-                    <TechBadge icon={icon}>{label}</TechBadge>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* CTA */}
-            <div className="flex flex-col sm:flex-row gap-4">
-              <a
-                href="#portfolio"
-                className="px-6 py-3 flex justify-center items-center rounded-sm text-center font-mono transition active:scale-95 gap-2"
-                style={{
-                  backgroundColor: colors.accent,
-                  color: '#fff',
-                }}
-              >
-                <FaRegFile />
-                <span>{t('hero.ctaPortfolio')}</span>
-              </a>
-
-              <a
-                href="#contact"
-                className="px-6 py-3 flex justify-center items-center rounded-sm text-center font-mono transition gap-2"
-                style={{
-                  border: `1px solid ${colors.border}`,
-                  color: colors.text,
-                }}
-              >
-                <RiContactsLine />
-                <span>{t('hero.ctaContact')}</span>
-              </a>
-            </div>
+              {t('hero.ctaContact')}
+            </a>
+            <a
+              href="#portfolio"
+              className="lift inline-flex items-center justify-center min-h-12 px-6 rounded-md font-semibold"
+              style={{
+                border: `1px solid ${colors.border}`,
+                color: colors.text,
+              }}
+            >
+              {t('hero.ctaPortfolio')}
+            </a>
           </div>
 
-          {/* RIGHT / PHOTO – desktop only */}
-          <div className="hidden md:flex md:w-80 md:justify-center order-2">
-            <PhotoFrame />
-          </div>
+          <ul
+            className="rise flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-sm"
+            style={
+              { '--d': '400ms', color: colors.muted } as React.CSSProperties
+            }
+            aria-label={t('hero.techStack')}
+          >
+            {techStack.map((tech) => (
+              <li key={tech}>{tech}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="rise" style={{ '--d': '300ms' } as React.CSSProperties}>
+          <HireTerminal />
         </div>
       </div>
     </section>
   );
 }
 
-const techStack = [
-  { label: 'TypeScript', icon: <BiLogoTypescript /> },
-  { label: 'Node.js', icon: <FaNodeJs /> },
-  { label: 'React', icon: <FaReact /> },
-  { label: 'React Native', icon: <FaReact /> },
-  { label: 'Go', icon: <FaGolang /> },
-  { label: 'Python', icon: <FaPython /> },
-  { label: 'PostgreSQL', icon: <SiPostgresql /> },
+// comando "digitado" pedaço a pedaço, cada pedaço com sua cor de sintaxe
+const commandParts = [
+  { text: 'curl -X POST /api/v1/', color: colors.text },
+  { text: 'hire', color: colors.variable },
+  { text: ' -d \'{"role": "full-stack"}\'', color: colors.string },
 ];
+// posição de início de cada pedaço no comando inteiro
+const command = commandParts.map((part, i) => ({
+  ...part,
+  start: commandParts.slice(0, i).reduce((n, p) => n + p.text.length, 0),
+}));
+const commandLength = commandParts.reduce((n, p) => n + p.text.length, 0);
+const TYPE_DELAY_MS = 38;
+const TYPE_START_MS = 900; // espera a entrada do hero
 
-interface TechBadgeProps {
-  children: React.ReactNode;
-  icon: React.ReactNode;
-}
+const prefersReducedMotion = () =>
+  matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// cor neutra: a stack não deve competir com os botões de ação
-function TechBadge({ children, icon }: TechBadgeProps) {
-  return (
-    <span
-      className="px-3 py-1.5 border rounded-sm text-sm font-mono flex items-center justify-center gap-2"
-      style={{ borderColor: colors.border, color: colors.text }}
-    >
-      <span style={{ color: colors.accent }}>{icon}</span>
-      {children}
-    </span>
+/** Resposta de "contratação" em formato de API: leva ao playground real. */
+function HireTerminal() {
+  const { t } = useTranslation();
+  const [typed, setTyped] = useState(() =>
+    prefersReducedMotion() ? commandLength : 0,
   );
-}
+  const done = typed >= commandLength;
 
-function PhotoFrame() {
+  useEffect(() => {
+    if (done) return;
+    const timer = setTimeout(
+      () => setTyped((n) => n + 1),
+      typed === 0 ? TYPE_START_MS : TYPE_DELAY_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [typed, done]);
+
+  const visibleCommand = command.map((part) => ({
+    ...part,
+    text: part.text.slice(0, Math.max(0, typed - part.start)),
+  }));
+
+  const response = [
+    <span style={{ color: colors.cyan }}>HTTP/1.1 201 Created</span>,
+    <>{'{'}</>,
+    <>
+      {'  '}
+      <Key>available</Key>: <span style={{ color: colors.keyword }}>true</span>,
+    </>,
+    <>
+      {'  '}
+      <Key>engagement</Key>: [<Str>freelance</Str>, <Str>full-time</Str>],
+    </>,
+    <>
+      {'  '}
+      <Key>response_time</Key>: <Str>~24h</Str>,
+    </>,
+    <>
+      {'  '}
+      <Key>experience_years</Key>:{' '}
+      <span style={{ color: colors.number }}>7</span>
+    </>,
+    <>{'}'}</>,
+  ];
+
   return (
-    <div className="relative w-64 sm:w-72 md:w-full">
+    <div
+      className="terminal rounded-xl overflow-hidden font-mono text-[13px] sm:text-sm shadow-[0_24px_60px_-24px_rgba(0,0,0,0.55)]"
+      style={{
+        backgroundColor: colors.panel,
+        border: `1px solid ${colors.border}`,
+        color: colors.text,
+      }}
+    >
       <div
-        className="absolute -inset-4 opacity-30"
-        style={{ border: `1px solid ${colors.accent}` }}
-      />
-      <div
-        className="absolute -inset-2 opacity-20"
-        style={{ border: `1px solid ${colors.accent}` }}
-      />
-
-      <div
-        className="relative aspect-square overflow-hidden pt-9"
+        className="flex items-center gap-2 px-4 py-3 text-xs"
         style={{
-          backgroundColor: colors.panel,
-          border: `2px solid ${colors.border}`,
+          borderBottom: `1px solid ${colors.border}`,
+          color: colors.muted,
         }}
+        aria-hidden="true"
       >
-        {/* Code overlay decoration - top */}
-        <div
-          aria-hidden="true"
-          className="absolute top-0 inset-x-0 h-9 px-3 font-mono text-xs flex items-center gap-2"
-          style={{
-            backgroundColor: colors.panel,
-            borderBottom: `1px solid ${colors.border}`,
-            color: colors.comment,
-          }}
-        >
+        {[0, 1, 2].map((i) => (
           <span
-            className="w-2 h-2 rounded-full"
-            style={{ backgroundColor: colors.comment }}
+            key={i}
+            className="w-2.5 h-2.5 rounded-full"
+            style={{ backgroundColor: colors.border }}
           />
-          profile.jpg
-        </div>
-
-        <img
-          src={profile.photoUrl}
-          alt={profile.name}
-          width={460}
-          height={460}
-          fetchPriority="high"
-          decoding="async"
-          className="w-full h-full object-cover object-top"
-        />
-        {/* Code overlay decoration - bottom */}
-        <div
-          aria-hidden="true"
-          className="absolute bottom-0 left-0 right-0 px-3 py-3"
-          style={{
-            backgroundColor: colors.panelOpc,
-          }}
-        >
-          <div className="font-mono text-xs">
-            <span style={{ color: colors.keyword }}>export default </span>
-            <span style={{ color: colors.number }}>Developer() ;</span>
-          </div>
-        </div>
+        ))}
+        <span className="ml-1">terminal</span>
       </div>
 
+      {/* o texto completo vai para leitores de tela; a animação é só visual */}
+      <p className="sr-only">{t('hero.terminal.summary')}</p>
+
+      <pre
+        aria-hidden="true"
+        className="p-5 leading-7 overflow-x-auto min-h-[19rem]"
+      >
+        <span style={{ color: colors.comment }}>$ </span>
+        {visibleCommand.map((part, i) => (
+          <span key={i} style={{ color: part.color }}>
+            {part.text}
+          </span>
+        ))}
+        {!done && <span className="caret">▋</span>}
+        {done && (
+          <>
+            {'\n\n'}
+            {response.map((line, i) => (
+              <span
+                key={i}
+                className="rise block"
+                style={{ '--d': `${i * 90}ms` } as React.CSSProperties}
+              >
+                {line}
+              </span>
+            ))}
+          </>
+        )}
+      </pre>
+
       <div
-        className="absolute -bottom-3 -right-3 w-16 h-16"
-        style={{
-          borderRight: `2px solid ${colors.accent}`,
-          borderBottom: `2px solid ${colors.accent}`,
-        }}
-      />
+        className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs"
+        style={{ borderTop: `1px solid ${colors.border}`, color: colors.muted }}
+      >
+        <span>{t('hero.terminal.caption')}</span>
+        <a
+          href="#playground"
+          className="inline-flex items-center gap-1.5 font-medium hover:underline"
+          style={{ color: colors.variable }}
+        >
+          {t('hero.terminal.cta')}
+          <FaArrowDown aria-hidden="true" className="w-3 h-3" />
+        </a>
+      </div>
     </div>
   );
+}
+
+function Key({ children }: { children: string }) {
+  return <span style={{ color: colors.variable }}>"{children}"</span>;
+}
+
+function Str({ children }: { children: string }) {
+  return <span style={{ color: colors.string }}>"{children}"</span>;
 }

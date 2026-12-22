@@ -241,7 +241,7 @@ export function RequestPanel({
           type="submit"
           disabled={loading || retryIn > 0}
           className="w-full px-6 py-2.5 font-mono text-sm rounded-sm transition active:scale-95 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
-          style={{ backgroundColor: colors.accent, color: '#fff' }}
+          style={{ backgroundColor: colors.accent, color: colors.onAccent }}
         >
           {sendLabel}
         </button>
