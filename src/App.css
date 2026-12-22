@@ -1,23 +1,191 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
+@theme {
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Tema escuro (padrão). `.terminal` repete os valores para que blocos de
+   código fiquem escuros também no tema claro: variáveis declaradas no próprio
+   elemento vencem as herdadas do <html>. */
+:root,
+.terminal {
+  color-scheme: dark;
+  --c-bg: #16181d;
+  --c-panel: #1e2128;
+  --c-border: #2c313a;
+  --c-text: #eceef1;
+  --c-muted: #a3a9b3;
+  --c-accent: #6aa8e8;
+  --c-on-accent: #0d1520;
+  --c-ok: #5fc48a;
+
+  --c-keyword: #c586c0;
+  --c-variable: #9cdcfe;
+  --c-string: #ce9178;
+  --c-number: #dcdcaa;
+  --c-comment: #6a9955;
+  --c-cyan: #4ec9b0;
+}
+
+/* Tema claro: sintaxe escurecida para passar no WCAG AA sobre fundo claro */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --c-bg: #f6f7f9;
+  --c-panel: #ffffff;
+  --c-border: #e1e4ea;
+  --c-text: #121821;
+  --c-muted: #4c5563;
+  --c-accent: #1d5fbf;
+  --c-on-accent: #ffffff;
+  --c-ok: #1d8a4e;
+
+  --c-keyword: #a1279a;
+  --c-variable: #0f5c8c;
+  --c-string: #a3401f;
+  --c-number: #7a6400;
+  --c-comment: #3d7a2a;
+  --c-cyan: #16796f;
+}
+
+/* o "M" branco do logo some no fundo claro: inverte e devolve o matiz */
+:root[data-theme='light'] .logo-img {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* o menu fixo (52px) cobriria o alvo ao navegar por âncora */
+[id] {
+  scroll-margin-top: 64px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Animações ---------- */
+
+/* Entrada do hero: um único momento orquestrado, com atraso por item (--d) */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.rise {
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Revelação ao rolar: o App marca .is-in quando o bloco entra na tela */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Barra de progresso de leitura: scroll-driven animation, zero JavaScript */
+.scroll-progress {
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  animation: progress linear both;
+  animation-timeline: scroll(root);
+}
+
+@keyframes progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: none;
   }
 }
 
 @keyframes blink {
-  0%,
-  50%,
-  100% {
-    opacity: 1;
-  }
-  25%,
-  75% {
+  50% {
     opacity: 0;
   }
 }
 
-.animate-blink {
-  animation: blink 2s step-start infinite;
+.caret {
+  animation: blink 1s step-end infinite;
+}
+
+/* Status "disponível": pulso suave em volta do ponto */
+@keyframes pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-ok) 55%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+.pulse {
+  animation: pulse 2s ease-out infinite;
+}
+
+/* Botões: leve elevação no hover, afunda no clique */
+.lift {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -12px
+    color-mix(in srgb, var(--c-accent) 70%, transparent);
+}
+
+.lift:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Troca de tema: o novo tema cresce num círculo a partir do botão
+   (View Transitions API; o clip-path é animado em theme-toggle.tsx) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .rise,
+  .caret,
+  .pulse,
+  .scroll-progress {
+    animation: none;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .lift,
+  .lift:hover,
+  .lift:active {
+    transform: none;
+    transition: none;
+  }
 }

@@ -9,7 +9,28 @@
       content="Full-Stack Developer com +7 anos de experiência em Node.js, TypeScript, React, React Native e Go. Disponível para freelas e oportunidades full-time."
     />
     <meta name="author" content="Matheus T. Feltrin" />
-    <meta name="theme-color" content="#0e0e0e" />
+    <meta name="theme-color" content="#16181d" />
+
+    <!-- Tema antes da primeira pintura (evita piscar): escolha salva → sistema -->
+    <script>
+      (function () {
+        var t;
+        try {
+          t = localStorage.getItem('theme');
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark') {
+          t = matchMedia('(prefers-color-scheme: light)').matches
+            ? 'light'
+            : 'dark';
+        }
+        document.documentElement.dataset.theme = t;
+        if (t === 'light') {
+          document
+            .querySelector('meta[name="theme-color"]')
+            .setAttribute('content', '#f6f7f9');
+        }
+      })();
+    </script>
     <link
       rel="canonical"
       href="https://matheus-feltrin-portifolio.vercel.app/"
@@ -17,8 +38,13 @@
 
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://github.com" />
-    <link rel="preconnect" href="https://avatars.githubusercontent.com" />
+    <link rel="preload" as="image" href="/profile.jpg" fetchpriority="high" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    />
 
     <!-- Prévia ao compartilhar o link (LinkedIn, WhatsApp, Slack) -->
     <meta property="og:type" content="website" />
@@ -36,8 +62,48 @@
       property="og:description"
       content="+7 anos construindo APIs, aplicações web e mobile com Node.js, TypeScript, React e Go."
     />
-    <meta property="og:image" content="https://github.com/theusfeltrin.png" />
+    <meta
+      property="og:image"
+      content="https://matheus-feltrin-portifolio.vercel.app/profile.jpg"
+    />
+    <meta property="og:image:width" content="460" />
+    <meta property="og:image:height" content="460" />
+    <meta property="og:image:alt" content="Foto de Matheus T. Feltrin" />
     <meta name="twitter:card" content="summary" />
+    <meta
+      name="twitter:title"
+      content="Matheus T. Feltrin — Full-Stack Developer"
+    />
+    <meta
+      name="twitter:description"
+      content="+7 anos construindo APIs, aplicações web e mobile com Node.js, TypeScript, React e Go."
+    />
+
+    <!-- Dados estruturados: ajudam o Google a montar o painel de pessoa na busca -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Matheus T. Feltrin",
+        "jobTitle": "Full-Stack Developer",
+        "url": "https://matheus-feltrin-portifolio.vercel.app/",
+        "image": "https://matheus-feltrin-portifolio.vercel.app/profile.jpg",
+        "sameAs": [
+          "https://github.com/theusfeltrin",
+          "https://www.linkedin.com/in/matheus-trindade-feltrin/"
+        ],
+        "knowsAbout": [
+          "TypeScript",
+          "Node.js",
+          "React",
+          "React Native",
+          "Go",
+          "Python",
+          "PostgreSQL",
+          "Arquitetura de Software"
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   FaGithub,
@@ -6,8 +7,13 @@ import {
 } from 'react-icons/fa6';
 import { IS_DEMO_API } from '../api';
 import { projects, type Project } from '../data';
-import { colors } from '../theme/colors';
-import { ApiPlayground } from './api-playground';
+import { colors, tint } from '../theme';
+import { SectionHeader } from './section-header';
+
+// fora do bundle inicial: o playground é o maior pedaço de JS da página
+const ApiPlayground = lazy(() =>
+  import('./api-playground').then((m) => ({ default: m.ApiPlayground })),
+);
 
 export function PortfolioSection() {
   const { t } = useTranslation();
@@ -18,34 +24,15 @@ export function PortfolioSection() {
       className="px-4 py-16 md:py-20"
       style={{ backgroundColor: colors.bg }}
     >
-      <div className="w-full max-w-4xl mx-auto">
-        {/* Section Title */}
-        <div className="mb-10 md:mb-12">
-          <div
-            className="font-mono text-xs md:text-sm mb-2"
-            style={{ color: colors.comment }}
-          >
-            <span style={{ color: colors.muted }}>
-              {t('portfolio.section.index')}
-            </span>{' '}
-            // {t('portfolio.section.comment')}
-          </div>
-
-          <h2
-            className="font-mono text-2xl md:text-3xl"
-            style={{ color: colors.text }}
-          >
-            {t('portfolio.section.title')}
-            <span style={{ color: colors.accent }}>()</span>
-          </h2>
-        </div>
+      <div className="w-full max-w-6xl mx-auto">
+        <SectionHeader code="portfolio()" title={t('sections.portfolio')} />
 
         {/* API Playground */}
-        <div className="mb-12 md:mb-16">
+        <div id="playground" data-reveal className="mb-12 md:mb-16">
           <SubsectionTitle label={t('portfolio.playground.title')} />
 
           <p
-            className="text-sm mb-4 leading-relaxed"
+            className="max-w-3xl text-sm mb-4 leading-relaxed"
             style={{ color: colors.muted }}
           >
             {t('portfolio.playground.description')}{' '}
@@ -58,8 +45,8 @@ export function PortfolioSection() {
             <div
               className="mb-6 inline-flex items-center gap-2 px-3 py-1.5 rounded-sm font-mono text-[11px]"
               style={{
-                backgroundColor: `${colors.number}1a`,
-                border: `1px solid ${colors.number}55`,
+                backgroundColor: tint(colors.number, 10),
+                border: `1px solid ${tint(colors.number, 35)}`,
                 color: colors.number,
               }}
             >
@@ -71,13 +58,30 @@ export function PortfolioSection() {
             </div>
           )}
 
-          <ApiPlayground />
+          <div className="terminal rounded-lg">
+            <Suspense
+              fallback={
+                <div
+                  className="min-h-[480px] rounded-sm"
+                  style={{
+                    backgroundColor: colors.panel,
+                    border: `1px solid ${colors.border}`,
+                  }}
+                />
+              }
+            >
+              <ApiPlayground />
+            </Suspense>
+          </div>
         </div>
 
         <SubsectionTitle label={t('portfolio.repositories')} />
 
         {/* Project Grid */}
-        <div className="space-y-4 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
+        <div
+          data-reveal
+          className="space-y-4 md:grid md:grid-cols-2 md:gap-4 md:space-y-0"
+        >
           {projects.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}
@@ -118,7 +122,7 @@ function ProjectCard({ project }: ProjectCardProps) {
 
   return (
     <div
-      className="rounded-sm p-5 transition-colors group"
+      className="rounded-lg p-5 transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-[var(--c-accent)]"
       style={{
         backgroundColor: colors.panel,
         border: `1px solid ${colors.border}`,
@@ -202,7 +206,7 @@ function ActionButton({
 }) {
   return (
     <a
-      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono rounded-sm transition-colors hover:bg-[#569cd61f]"
+      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono rounded-sm transition-colors hover:bg-[color-mix(in_srgb,var(--c-accent)_12%,transparent)]"
       style={{ color: colors.accent }}
       href={link}
       target="_blank"

@@ -1,9 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FaList, FaX } from 'react-icons/fa6';
 import { useTranslation } from 'react-i18next';
-import { colors } from '../theme';
+import { colors, tint } from '../theme';
 import logo from '../assets/logo-mf.png';
 import { setLanguage } from '../i18n';
+import { ThemeToggle } from './theme-toggle';
+
+const sectionIds = ['about', 'portfolio', 'contact'];
 
 const languages = [
   { code: 'pt-BR', label: 'PT' },
@@ -13,6 +16,7 @@ const languages = [
 export function Navigation() {
   const { t, i18n } = useTranslation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const activeHref = useActiveSection(sectionIds);
 
   const navItems = [
     { label: t('nav.about'), href: '#about' },
@@ -33,7 +37,7 @@ export function Navigation() {
     <nav
       className="fixed top-0 inset-x-0 z-50 backdrop-blur-sm"
       style={{
-        backgroundColor: `${colors.panel}f2`,
+        backgroundColor: tint(colors.panel, 88),
         borderBottom: `1px solid ${colors.border}`,
         height: 52,
       }}
@@ -52,7 +56,7 @@ export function Navigation() {
           <img
             src={logo}
             alt="Matheus T. Feltrin"
-            className="h-8 w-auto"
+            className="logo-img h-8 w-auto"
             draggable={false}
           />
         </a>
@@ -60,30 +64,33 @@ export function Navigation() {
         <div className="flex items-center gap-4 md:gap-8">
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
-            {navItems.map((item, index) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={(e) => handleNavClick(e, item.href)}
-                className="font-mono text-sm transition-colors"
-                style={{ color: colors.muted }}
-              >
-                <span style={{ color: colors.accent }} className="mr-1">
-                  0{index + 1}.
-                </span>
-                <span
-                  onMouseEnter={(e) =>
-                    (e.currentTarget.style.color = colors.accent)
-                  }
-                  onMouseLeave={(e) =>
-                    (e.currentTarget.style.color = colors.muted)
-                  }
+            {navItems.map((item) => {
+              const isActive = activeHref === item.href;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={(e) => handleNavClick(e, item.href)}
+                  aria-current={isActive ? 'location' : undefined}
+                  className="relative py-1 text-sm font-medium transition-colors hover:text-[var(--c-text)]"
+                  style={{ color: isActive ? colors.text : colors.muted }}
                 >
                   {item.label}
-                </span>
-              </a>
-            ))}
+                  {/* sublinhado cresce do centro quando a seção fica ativa */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 -bottom-0.5 h-0.5 transition-transform duration-300"
+                    style={{
+                      backgroundColor: colors.accent,
+                      transform: `scaleX(${isActive ? 1 : 0})`,
+                    }}
+                  />
+                </a>
+              );
+            })}
           </div>
+
+          <ThemeToggle />
 
           {/* Language Select */}
           <select
@@ -118,6 +125,13 @@ export function Navigation() {
         </div>
       </div>
 
+      {/* Progresso de leitura (animação ligada à rolagem, só CSS) */}
+      <div
+        aria-hidden="true"
+        className="scroll-progress absolute inset-x-0 -bottom-px h-0.5"
+        style={{ backgroundColor: colors.accent }}
+      />
+
       {/* Mobile Navigation */}
       {isMenuOpen && (
         <div
@@ -128,17 +142,17 @@ export function Navigation() {
             borderTop: `1px solid ${colors.border}`,
           }}
         >
-          {navItems.map((item, index) => (
+          {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}
               onClick={(e) => handleNavClick(e, item.href)}
-              className="block font-mono text-sm py-2 transition-colors"
-              style={{ color: colors.muted }}
+              aria-current={activeHref === item.href ? 'location' : undefined}
+              className="block text-sm font-medium py-2 transition-colors"
+              style={{
+                color: activeHref === item.href ? colors.text : colors.muted,
+              }}
             >
-              <span style={{ color: colors.accent }} className="mr-2">
-                0{index + 1}.
-              </span>
               {item.label}
             </a>
           ))}
@@ -146,4 +160,28 @@ export function Navigation() {
       )}
     </nav>
   );
+}
+
+/** Devolve o `#id` da seção que ocupa o meio da tela, para destacar no menu. */
+function useActiveSection(ids: string[]) {
+  const [active, setActive] = useState<string | null>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(`#${entry.target.id}`);
+        }
+      },
+      // faixa fina no meio da viewport: só uma seção cruza por vez
+      { rootMargin: '-50% 0px -50% 0px' },
+    );
+    const sections = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    sections.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [ids]);
+
+  return active;
 }

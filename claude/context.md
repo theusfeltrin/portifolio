@@ -35,7 +35,7 @@ verdade (ou simuladas, no modo demo) a uma API que o Matheus construiu.
 | ---------- | ----------------------------------------------------------------------------------- |
 | UI         | React 19 + TypeScript 5.9 (strict)                                                  |
 | Build      | Vite 7 (`npm run build` = `tsc -b && vite build`)                                   |
-| Estilo     | Tailwind CSS 4 (`@tailwindcss/vite`) + cores inline vindas de `src/theme/colors.ts` |
+| Estilo     | Tailwind CSS 4 (`@tailwindcss/vite`) + variáveis CSS de tema (`App.css`), lidas via `src/theme/colors.ts` |
 | i18n       | i18next + react-i18next, idiomas `pt-BR` (padrão) e `en`                            |
 | Ícones     | react-icons (`fa6`, `bi`, `ri`, `si`)                                               |
 | Qualidade  | ESLint 9 (flat config) + Prettier 3                                                 |
@@ -50,7 +50,7 @@ Não há roteador, gerenciador de estado nem biblioteca de requisições: é uma
 
 ```
 index.html            meta tags, Open Graph, favicon (lang padrão pt-BR)
-public/               favicon.png, apple-touch-icon.png (vite.svg sobrou do template e não é usado)
+public/               favicon.png, apple-touch-icon.png, profile.jpg, robots.txt, sitemap.xml
 src/
   App.tsx             monta as seções na ordem: Navigation, Hero, About, Portfolio, Contact, Footer
   api/
@@ -64,7 +64,8 @@ src/
   config/profile.ts   nome, e-mail, foto, GitHub, LinkedIn: ÚNICA fonte desses dados
   data/projects.ts    projetos exibidos (a descrição fica no i18n: portfolio.projects.<id>)
   i18n/               index.ts (detecção e persistência do idioma), pt-BR.json, en.json
-  theme/colors.ts     paleta inspirada no VS Code Dark+
+  theme/colors.ts     cores como `var(--c-*)` + `tint()` (color-mix)
+  theme/theme.ts      tema claro/escuro: detecção, persistência, `theme-color`
   types/transactions.ts  tipos do contrato da API
   utils/rich-text.tsx  <accent>/<keyword>/<number> dentro das traduções viram spans coloridos
 claude/               contexto para agentes (este arquivo + contrato da API)
@@ -115,10 +116,15 @@ claude/               contexto para agentes (este arquivo + contrato da API)
 
 - **Prettier:** aspas simples, ponto e vírgula, `trailingComma: all`, 80 colunas, 2 espaços, LF.
 - **Arquivos** em kebab-case, componentes nomeados (`export function X`), reexportados em `index.ts`.
-- **Cores:** sempre de `colors` (`src/theme`). Classes Tailwind cuidam de layout e espaçamento; cor vai por `style`.
-- **Identidade visual:** tema de editor de código (VS Code Dark+). Fonte mono em rótulos, títulos e trechos de
-  código; fonte sem serifa em parágrafos longos. Tags da stack em cor neutra, para não competir com os botões de ação.
-- **Acessibilidade:** existe um único `<h1>`, só para leitores de tela (o bloco `const developer` é `aria-hidden`).
+- **Cores:** sempre de `colors` (`src/theme`), que apontam para variáveis CSS; nunca hex + alfa (use `tint()`).
+  Em classes Tailwind use `[var(--c-accent)]`, nunca o hex. Valores dos dois temas ficam só no `App.css`.
+- **Temas:** escuro (padrão) e claro. Ordem: escolha salva (`localStorage.theme`) → `prefers-color-scheme`. Um script
+  no `index.html` aplica antes da primeira pintura. Blocos com classe `.terminal` (hero e playground) ficam escuros nos dois.
+- **Identidade visual:** referência de API com detalhes de editor. IBM Plex Sans (texto e títulos) + IBM Plex Mono
+  (código e rótulos). Títulos em texto normal, rótulo de código pequeno acima.
+- **Animações:** entrada do hero (`.rise` com `--d`), digitação no terminal, revelação ao rolar (`data-reveal`),
+  barra de progresso (scroll-driven), troca de tema em círculo (View Transitions). Tudo desliga com `prefers-reduced-motion`.
+- **Acessibilidade:** existe um único `<h1>` (o nome, no hero). O terminal animado é `aria-hidden` com resumo em `sr-only`.
   Botões de ícone precisam de `aria-label`, e links externos usam `target="_blank" rel="noopener noreferrer"`.
 - **Comentários** em português, explicando o porquê e não o quê.
 - Antes de entregar: `npm run build` e `npm run lint` sem erros.
@@ -149,6 +155,20 @@ Correções feitas após uma auditoria do site (nota inicial **4/10**). **Ainda 
 - [x] Idioma salvo entre visitas e detectado pelo navegador
 - [x] Tags da stack neutras, parágrafo do hero em fonte sem serifa, foto sem corte
 - [x] README do template trocado por um README do projeto
+
+### Rodada 2 (2026-12-21, não commitada)
+
+- [x] P2.10 títulos de seção legíveis (`SectionHeader`: rótulo de código pequeno + `h2` em texto normal; chaves `sections.*`)
+- [x] P2.12 item ativo no menu (`IntersectionObserver`, `aria-current`) e foco visível no teclado (`:focus-visible`)
+- [x] P3.15 foto hospedada em `public/profile.jpg` com `preload`
+- [x] P3.19 limpeza (`vite.svg`, regra `.logo`) · P3.20 playground em `React.lazy` (chunk próprio de ~21 kB)
+- [x] Acessibilidade: link "Pular para o conteúdo", `<main>`, `scroll-margin` sob o menu fixo, `prefers-reduced-motion`,
+      texto escuro nos botões azuis (branco sobre `#569cd6` dava ~2,9:1, reprovava WCAG AA)
+- [x] SEO: JSON-LD `Person`, `robots.txt`, `sitemap.xml`, `twitter:*`, `og:image` local
+- [x] Rodapé com cores do tema, i18n e links (GitHub, LinkedIn, e-mail)
+- [x] P2.9 novo hero e tema aprovados: tema escuro e claro com botão no menu, detecção automática de tema e idioma
+      (`navigator.languages` em ordem), animações listadas em 5. Convenções
+- [ ] Cases dos projetos (problema → papel → resultado), botão "Baixar CV": dependem de [INSUMO]
 
 ---
 

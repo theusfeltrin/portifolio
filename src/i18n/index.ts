@@ -14,7 +14,17 @@ function initialLanguage(): string {
   } catch {
     // storage bloqueado: segue para a detecção pelo navegador
   }
-  return navigator.language?.toLowerCase().startsWith('pt') ? 'pt-BR' : 'en';
+  // percorre os idiomas na ordem de preferência do navegador: quem tem
+  // ["es", "pt-BR"] prefere português a inglês, mesmo sem ser o primeiro
+  const preferred = navigator.languages?.length
+    ? navigator.languages
+    : [navigator.language];
+  for (const lang of preferred) {
+    const code = lang?.toLowerCase() ?? '';
+    if (code.startsWith('pt')) return 'pt-BR';
+    if (code.startsWith('en')) return 'en';
+  }
+  return 'en';
 }
 
 /** Mantém <html lang>, título e descrição em sincronia com o idioma. */

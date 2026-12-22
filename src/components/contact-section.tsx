@@ -9,6 +9,7 @@ import {
 import { sendContactMessage, type ContactMessage } from '../api';
 import { profile } from '../config';
 import { colors } from '../theme/colors';
+import { SectionHeader } from './section-header';
 
 type Status = 'idle' | 'sending' | 'sent' | 'mail-client' | 'error';
 type Field = keyof ContactMessage;
@@ -86,27 +87,10 @@ export function ContactSection() {
       className="px-4 py-16 md:py-20 pb-24"
       style={{ backgroundColor: colors.bg }}
     >
-      <div className="w-full max-w-4xl mx-auto">
-        {/* Title */}
-        <div className="mb-10 md:mb-12">
-          <div
-            className="font-mono text-xs md:text-sm mb-2"
-            style={{ color: colors.comment }}
-          >
-            <span style={{ color: colors.muted }}>03.</span>{' '}
-            {t('contact.subtitle')}
-          </div>
+      <div className="w-full max-w-6xl mx-auto">
+        <SectionHeader code="contact.send()" title={t('sections.contact')} />
 
-          <h2
-            className="font-mono text-2xl md:text-3xl"
-            style={{ color: colors.text }}
-          >
-            {t('contact.title')}
-            <span style={{ color: colors.accent }}>.send()</span>
-          </h2>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-8">
+        <div data-reveal className="grid md:grid-cols-2 gap-8">
           {/* Form */}
           <div
             className="rounded-sm p-6"
@@ -157,7 +141,7 @@ export function ContactSection() {
                         {...common}
                         rows={5}
                         maxLength={5000}
-                        className="w-full rounded-sm px-3 py-2 font-mono text-sm resize-none focus:outline-none focus-visible:ring-1 focus-visible:ring-[#569cd6]"
+                        className="w-full rounded-sm px-3 py-2 font-mono text-sm resize-none focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--c-accent)]"
                       />
                     ) : (
                       <input
@@ -165,7 +149,7 @@ export function ContactSection() {
                         type={field === 'email' ? 'email' : 'text'}
                         autoComplete={field === 'email' ? 'email' : 'name'}
                         maxLength={200}
-                        className="w-full rounded-sm px-3 py-2 font-mono text-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-[#569cd6]"
+                        className="w-full rounded-sm px-3 py-2 font-mono text-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--c-accent)]"
                       />
                     )}
 
@@ -197,8 +181,11 @@ export function ContactSection() {
               <button
                 type="submit"
                 disabled={status === 'sending'}
-                className="w-full flex items-center justify-center gap-2 px-6 py-3 font-mono text-sm rounded-sm transition active:scale-95 cursor-pointer disabled:cursor-wait disabled:opacity-60 disabled:active:scale-100"
-                style={{ backgroundColor: colors.accent, color: '#fff' }}
+                className="lift w-full flex items-center justify-center gap-2 px-6 py-3 font-semibold rounded-md cursor-pointer disabled:cursor-wait disabled:opacity-60"
+                style={{
+                  backgroundColor: colors.accent,
+                  color: colors.onAccent,
+                }}
               >
                 <FaRegPaperPlane className="w-4 h-4" />
                 {status === 'sending'
@@ -327,7 +314,7 @@ function SocialLink({ icon, label, value, href, external }: SocialLinkProps) {
     <a
       href={href}
       {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
-      className="flex items-center gap-3 p-3 rounded-sm border border-transparent transition-colors hover:border-[#569cd6] focus-visible:border-[#569cd6] focus:outline-none"
+      className="flex items-center gap-3 p-3 rounded-sm border border-transparent transition-colors hover:border-[var(--c-accent)] focus-visible:border-[var(--c-accent)] focus:outline-none"
       style={{ backgroundColor: colors.bg }}
     >
       <div style={{ color: colors.accent }}>{icon}</div>

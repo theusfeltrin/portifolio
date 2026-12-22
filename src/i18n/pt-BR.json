@@ -1,12 +1,16 @@
 {
   "hero": {
-    "file": "// portfolio.ts",
-    "name": "Matheus T. Feltrin",
-    "role": "Full-Stack Developer",
-    "description": "Desenvolvendo aplicações modernas, APIs robustas e interfaces de alta qualidade. Mais de 7 anos construindo sistemas escaláveis com código limpo e bem arquitetado.",
-    "techStack": "// Tech Stack",
-    "ctaPortfolio": "Ver Portfólio",
-    "ctaContact": "Entrar em Contato"
+    "available": "Disponível para freelas e vagas full-time",
+    "role": "Full-Stack Developer, 7+ anos",
+    "description": "Tiro produtos do papel com API, web e app mobile, com código que o seu time consegue manter depois.",
+    "techStack": "Tecnologias",
+    "ctaPortfolio": "Ver trabalhos",
+    "ctaContact": "Entrar em contato",
+    "terminal": {
+      "caption": "Eu construí a API de transações do playground",
+      "cta": "Testar no playground",
+      "summary": "Disponível para freelas e vagas full-time, com resposta em cerca de 24 horas e 7 anos de experiência."
+    }
   },
   "nav": {
     "home": "Início",
@@ -15,11 +19,12 @@
     "contact": "Contato",
     "language": "Idioma",
     "openMenu": "Abrir menu",
-    "closeMenu": "Fechar menu"
+    "closeMenu": "Fechar menu",
+    "skip": "Pular para o conteúdo",
+    "themeLight": "Mudar para o tema claro",
+    "themeDark": "Mudar para o tema escuro"
   },
   "about": {
-    "section": "Sobre mim",
-    "title": "README",
     "intro": [
       "Full-Stack Developer com +7 anos de experiência",
       "Especialista em arquitetura de software e sistemas escaláveis"
@@ -34,8 +39,6 @@
     ]
   },
   "contact": {
-    "subtitle": "// entre em contato",
-    "title": "contact",
     "formHeader": "# Terminal Input",
     "submit": "Enviar mensagem",
     "socialHeader": "# Links sociais",
@@ -71,11 +74,6 @@
     }
   },
   "portfolio": {
-    "section": {
-      "index": "02.",
-      "comment": "trabalhos selecionados",
-      "title": "portfolio"
-    },
     "actions": {
       "code": "Código",
       "live": "Live"
@@ -114,7 +112,16 @@
         "empty": "Nenhuma transação nesta sessão ainda.",
         "total_one": "{{count}} transação",
         "total_other": "{{count}} transações",
-        "inspect": "Abrir no GET /transactions/:id"
+        "inspect": "Abrir no GET /transactions/:id",
+        "fields": {
+          "id": "ID",
+          "createdAt": "Criada em",
+          "currency": "Moeda",
+          "idempotencyKey": "Idempotency-Key",
+          "metadata": "Metadados"
+        },
+        "noDescription": "Sem descrição",
+        "noMetadata": "Sem metadados"
       },
       "placeholders": {
         "description": "Depósito inicial",
@@ -148,5 +155,13 @@
   "meta": {
     "title": "Matheus T. Feltrin — Full-Stack Developer",
     "description": "Full-Stack Developer com +7 anos de experiência em Node.js, TypeScript, React, React Native e Go. Disponível para freelas e oportunidades full-time."
+  },
+  "sections": {
+    "about": "Sobre mim",
+    "portfolio": "Trabalhos selecionados",
+    "contact": "Vamos conversar"
+  },
+  "footer": {
+    "builtWith": "Feito com React, TypeScript e Tailwind CSS"
   }
 }

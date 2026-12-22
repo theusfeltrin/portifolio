@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://matheus-feltrin-portifolio.vercel.app/sitemap.xml
