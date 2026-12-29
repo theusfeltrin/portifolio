@@ -1,5 +1,5 @@
 import { track } from '@vercel/analytics';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import {
@@ -22,6 +22,7 @@ type FieldErrors = Partial<Record<Field, string>>;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MESSAGE_MIN_LENGTH = 10;
+const SENT_RESET_MS = 5000;
 const emptyForm: ContactMessage = { name: '', email: '', message: '' };
 
 export function ContactSection() {
@@ -32,6 +33,13 @@ export function ContactSection() {
   const [status, setStatus] = useState<Status>('idle');
   // honeypot: humanos não veem este campo, bots costumam preencher
   const [website, setWebsite] = useState('');
+
+  // após o envio o botão fica travado em "sent"; libera para um novo envio
+  useEffect(() => {
+    if (status !== 'sent') return;
+    const timer = setTimeout(() => setStatus('idle'), SENT_RESET_MS);
+    return () => clearTimeout(timer);
+  }, [status]);
 
   const validate = (data: ContactMessage): FieldErrors => {
     const result: FieldErrors = {};
