@@ -1,3 +1,4 @@
+import { track } from '@vercel/analytics';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -66,6 +67,7 @@ export function ContactSection() {
         t('contact.mailSubject', { name: data.name }),
       );
       setStatus(delivery);
+      track('contact_submit', { delivery });
       if (delivery === 'sent') setFormData(emptyForm);
     } catch {
       setStatus('error');

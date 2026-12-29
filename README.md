@@ -23,6 +23,10 @@ npm run dev
 | `npm run build`   | checagem de tipos + build         |
 | `npm run lint`    | ESLint                            |
 | `npm run preview` | serve o build de produção         |
+| `npm test`        | testes unitários (Vitest)         |
+| `npm run test:e2e`| smoke test no navegador (Playwright; na 1ª vez rode `npx playwright install chromium`) |
+
+O GitHub Actions (`.github/workflows/ci.yml`) roda lint, build e os dois testes em cada PR e push na `main`.
 
 ## Variáveis de ambiente
 

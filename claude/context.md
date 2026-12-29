@@ -156,7 +156,7 @@ Correções feitas após uma auditoria do site (nota inicial **4/10**). **Ainda 
 - [x] Tags da stack neutras, parágrafo do hero em fonte sem serifa, foto sem corte
 - [x] README do template trocado por um README do projeto
 
-### Rodada 2 (2026-12-21, não commitada)
+### Rodada 2 (2026-12-21, commitada no PR #1)
 
 - [x] P2.10 títulos de seção legíveis (`SectionHeader`: rótulo de código pequeno + `h2` em texto normal; chaves `sections.*`)
 - [x] P2.12 item ativo no menu (`IntersectionObserver`, `aria-current`) e foco visível no teclado (`:focus-visible`)
@@ -169,6 +169,16 @@ Correções feitas após uma auditoria do site (nota inicial **4/10**). **Ainda 
 - [x] P2.9 novo hero e tema aprovados: tema escuro e claro com botão no menu, detecção automática de tema e idioma
       (`navigator.languages` em ordem), animações listadas em 5. Convenções
 - [ ] Cases dos projetos (problema → papel → resultado), botão "Baixar CV": dependem de [INSUMO]
+
+### Rodada 3 (2026-12-29)
+
+- [x] P3.16 testes: Vitest para o mock da API, os parsers do playground e o client de contato; smoke test com
+      Playwright (`e2e/`: largura no celular, criar transação, validação do formulário)
+- [x] P3.17 CI no GitHub Actions: lint + build + testes
+- [x] P3.14 `public/og-image.png` 1200×630 e `twitter:card` grande
+- [x] P3.18 Vercel Web Analytics com eventos `cta_contact`, `contact_submit` e `playground_request`
+      ([CONFIG] ativar Web Analytics no projeto da Vercel; eventos customizados exigem plano Pro)
+- [x] P1.7 (parte de código) Vue entrou na stack do hero. Continua [INSUMO]: Python e PostgreSQL não aparecem no "Sobre"
 
 ---
 

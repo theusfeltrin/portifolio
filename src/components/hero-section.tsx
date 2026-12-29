@@ -1,3 +1,4 @@
+import { track } from '@vercel/analytics';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaArrowDown } from 'react-icons/fa6';
@@ -9,6 +10,7 @@ const techStack = [
   'Node.js',
   'React',
   'React Native',
+  'Vue',
   'Go',
   'Python',
   'PostgreSQL',
@@ -81,6 +83,7 @@ export function HeroSection() {
           >
             <a
               href="#contact"
+              onClick={() => track('cta_contact')}
               className="lift inline-flex items-center justify-center min-h-12 px-6 rounded-md font-semibold"
               style={{ backgroundColor: colors.accent, color: colors.onAccent }}
             >

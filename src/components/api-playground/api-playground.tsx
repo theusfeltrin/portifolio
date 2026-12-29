@@ -1,3 +1,4 @@
+import { track } from '@vercel/analytics';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -84,6 +85,7 @@ export function ApiPlayground() {
     const { method, successStatus } = endpoints.find((e) => e.id === id)!;
     const label = `${method} ${request}`;
 
+    track('playground_request', { endpoint: id });
     setLoading(true);
     const startedAt = performance.now();
 
