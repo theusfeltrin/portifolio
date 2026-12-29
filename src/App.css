@@ -159,6 +159,102 @@ html {
   transform: translateY(0) scale(0.98);
 }
 
+/* Botão de envio do contato (com `.terminal`, a barra fica escura nos dois
+   temas; o pino usa o azul dos outros botões). O estado vem de `data-state`: o pino cresce ao enviar e preenche a barra
+   no sucesso, para a confirmação ficar no lugar onde a pessoa está olhando. */
+.send-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 3.5rem;
+  padding: 0 1.5rem 0 5.5rem;
+  border-radius: 9999px;
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
+  color: var(--c-text);
+  font-weight: 600;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.send-btn:hover:not(:disabled) {
+  box-shadow: 0 10px 24px -12px
+    color-mix(in srgb, var(--c-accent) 70%, transparent);
+}
+
+.send-btn__knob {
+  position: absolute;
+  inset: 0.25rem auto 0.25rem 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  border-radius: 9999px;
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  transition: width 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.send-btn__label {
+  flex: 1;
+  text-align: center;
+  transition: opacity 0.2s ease;
+}
+
+/* hover: a seta atravessa uma vez para a direita e volta ao centro */
+.send-btn:hover:not(:disabled) .send-btn__icon {
+  animation: send-arrow 0.7s ease-in-out;
+}
+
+@keyframes send-arrow {
+  40% {
+    transform: translateX(1.5rem);
+    opacity: 0;
+  }
+  41% {
+    transform: translateX(-1.5rem);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.send-btn[data-state='sending'] {
+  transform: scale(1.02);
+  cursor: wait;
+}
+
+.send-btn[data-state='sending'] .send-btn__knob {
+  width: 45%;
+}
+
+.send-btn[data-state='sent'] .send-btn__knob {
+  width: calc(100% - 0.5rem);
+}
+
+.send-btn[data-state='sent'] .send-btn__label {
+  opacity: 0;
+}
+
+.send-btn[data-state='sent'] .send-btn__icon {
+  animation: send-pop 0.4s 0.35s ease-out backwards;
+}
+
+@keyframes send-pop {
+  from {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.25);
+  }
+}
+
 /* Troca de tema: o novo tema cresce num círculo a partir do botão
    (View Transitions API; o clip-path é animado em theme-toggle.tsx) */
 ::view-transition-old(root),
@@ -184,8 +280,18 @@ html {
   }
   .lift,
   .lift:hover,
-  .lift:active {
+  .lift:active,
+  .send-btn,
+  .send-btn[data-state] {
     transform: none;
     transition: none;
+  }
+  .send-btn__knob,
+  .send-btn__label {
+    transition: none;
+  }
+  .send-btn .send-btn__icon,
+  .send-btn:hover:not(:disabled) .send-btn__icon {
+    animation: none;
   }
 }

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Toaster } from 'sonner';
 import './App.css';
 import { colors } from './theme';
 import {
@@ -35,6 +36,18 @@ function App() {
         <ContactSection />
       </main>
       <Footer />
+      {/* canto inferior direito; abaixo de 600px o sonner ocupa a largura toda (centralizado) */}
+      <Toaster
+        position="bottom-right"
+        toastOptions={{
+          className: 'font-sans',
+          style: {
+            background: colors.panel,
+            color: colors.text,
+            border: `1px solid ${colors.border}`,
+          },
+        }}
+      />
     </div>
   );
 }

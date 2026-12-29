@@ -1,10 +1,13 @@
 import { track } from '@vercel/analytics';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import {
+  FaArrowRight,
+  FaCircleCheck,
+  FaCircleExclamation,
   FaGithub,
   FaLinkedin,
-  FaRegPaperPlane,
   FaRegEnvelope,
 } from 'react-icons/fa6';
 import { sendContactMessage, type ContactMessage } from '../api';
@@ -12,7 +15,8 @@ import { profile } from '../config';
 import { colors } from '../theme/colors';
 import { SectionHeader } from './section-header';
 
-type Status = 'idle' | 'sending' | 'sent' | 'mail-client' | 'error';
+type Result = 'sent' | 'mail-client' | 'error';
+type Status = 'idle' | 'sending' | Result;
 type Field = keyof ContactMessage;
 type FieldErrors = Partial<Record<Field, string>>;
 
@@ -47,7 +51,7 @@ export function ContactSection() {
     e.preventDefault();
     if (status === 'sending') return;
     if (website) {
-      setStatus('sent');
+      finish('sent');
       return;
     }
 
@@ -66,12 +70,17 @@ export function ContactSection() {
         data,
         t('contact.mailSubject', { name: data.name }),
       );
-      setStatus(delivery);
+      finish(delivery);
       track('contact_submit', { delivery });
       if (delivery === 'sent') setFormData(emptyForm);
     } catch {
-      setStatus('error');
+      finish('error');
     }
+  };
+
+  const finish = (result: Result) => {
+    setStatus(result);
+    notify(result, t);
   };
 
   const handleChange = (
@@ -155,15 +164,14 @@ export function ContactSection() {
                       />
                     )}
 
-                    {error && (
-                      <p
-                        id={`${field}-error`}
-                        className="mt-1 font-mono text-[11px]"
-                        style={{ color: colors.string }}
-                      >
-                        {error}
-                      </p>
-                    )}
+                    {/* linha sempre presente: o erro não empurra o formulário */}
+                    <p
+                      id={`${field}-error`}
+                      className="mt-1 min-h-[1.5em] font-mono text-[11px]"
+                      style={{ color: colors.string }}
+                    >
+                      {error}
+                    </p>
                   </div>
                 );
               })}
@@ -182,20 +190,25 @@ export function ContactSection() {
 
               <button
                 type="submit"
-                disabled={status === 'sending'}
-                className="lift w-full flex items-center justify-center gap-2 px-6 py-3 font-semibold rounded-md cursor-pointer disabled:cursor-wait disabled:opacity-60"
-                style={{
-                  backgroundColor: colors.accent,
-                  color: colors.onAccent,
-                }}
+                data-state={status}
+                disabled={status === 'sending' || status === 'sent'}
+                className="terminal send-btn"
               >
-                <FaRegPaperPlane className="w-4 h-4" />
-                {status === 'sending'
-                  ? t('contact.sending')
-                  : t('contact.submit')}
+                <span className="send-btn__knob" aria-hidden="true">
+                  <span className="send-btn__icon flex">
+                    {status === 'sent' ? (
+                      <FaRegEnvelope className="w-5 h-5" />
+                    ) : (
+                      <FaArrowRight className="w-4 h-4" />
+                    )}
+                  </span>
+                </span>
+                <span className="send-btn__label">
+                  {status === 'sending'
+                    ? t('contact.sending')
+                    : t('contact.submit')}
+                </span>
               </button>
-
-              <FormStatus status={status} />
             </form>
           </div>
 
@@ -267,39 +280,46 @@ export function ContactSection() {
   );
 }
 
-function FormStatus({ status }: { status: Status }) {
-  const { t } = useTranslation();
+/** Resultado do envio em toast: não empurra o layout e aparece no mobile. */
+function notify(result: Result, t: (key: string) => string) {
+  const notice = {
+    sent: { color: colors.ok, Icon: FaCircleCheck, duration: 6000 },
+    'mail-client': {
+      color: colors.accent,
+      Icon: FaRegEnvelope,
+      duration: 8000,
+    },
+    // erro fica até fechar: a pessoa precisa do e-mail para tentar de novo
+    error: {
+      color: colors.string,
+      Icon: FaCircleExclamation,
+      duration: Infinity,
+    },
+  }[result];
 
-  const message =
-    status === 'sent'
-      ? t('contact.status.sent')
-      : status === 'mail-client'
-        ? t('contact.status.mailClient')
-        : status === 'error'
-          ? t('contact.status.error')
-          : '';
-
-  return (
-    <p
-      role="status"
-      aria-live="polite"
-      className="font-mono text-xs leading-relaxed min-h-4"
-      style={{ color: status === 'error' ? colors.string : colors.comment }}
-    >
-      {message && `// ${message}`}
-      {status === 'error' && (
+  toast(
+    <span className="text-sm leading-relaxed">
+      {t(`contact.status.${result === 'mail-client' ? 'mailClient' : result}`)}
+      {result === 'error' && (
         <>
           {' '}
           <a
             href={`mailto:${profile.email}`}
-            className="underline"
+            className="underline font-semibold"
             style={{ color: colors.accent }}
           >
             {profile.email}
           </a>
         </>
       )}
-    </p>
+    </span>,
+    {
+      id: 'contact-result',
+      icon: <notice.Icon className="w-5 h-5" style={{ color: notice.color }} />,
+      duration: notice.duration,
+      closeButton: true,
+      style: { border: `1px solid ${notice.color}` },
+    },
   );
 }
 
